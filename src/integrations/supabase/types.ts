@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.15"
   }
   public: {
     Tables: {
@@ -18,31 +18,32 @@ export type Database = {
         Row: {
           created_at: string
           dealership_id: string
-          notes: Json
+          notes: NonNullable<Json>
           owner: string
           score_when_ranked: number | null
           status: string
-          steps: Json
+          steps: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dealership_id: string
-          notes?: Json
+          notes?: NonNullable<Json>
           owner?: string
           score_when_ranked?: number | null
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           created_at?: string
           dealership_id?: string
-          notes?: Json
+          notes?: NonNullable<Json>
           owner?: string
           score_when_ranked?: number | null
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -62,6 +63,7 @@ export type Database = {
           source_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ad_spend?: number | null
           ad_spend_prev?: number | null
@@ -104,7 +106,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          image_paths: Json
+          image_paths: NonNullable<Json>
           notes: string
           period_label: string
           report_date: string
@@ -112,10 +114,11 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          image_paths?: Json
+          image_paths?: NonNullable<Json>
           notes?: string
           period_label?: string
           report_date: string
@@ -126,7 +129,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          image_paths?: Json
+          image_paths?: NonNullable<Json>
           notes?: string
           period_label?: string
           report_date?: string
