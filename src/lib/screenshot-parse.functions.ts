@@ -25,14 +25,39 @@ const Input = z.object({
 
 const SingleInput = z.object({ image: imageSchema });
 
-/** Parse a set of screenshots that belong to the same report. Requires a signed-in user. */
+type AuthContext = {
+  supabase: {
+    rpc: (
+      fn: "has_role",
+      args: { _user_id: string; _role: "member" },
+    ) => PromiseLike<{ data: boolean | null; error: unknown }>;
+  };
+  userId: string;
+};
+
+/** The screenshot reader costs money per call, so it is limited to team members. */
+async function assertTeamMember(context: AuthContext) {
+  const { data, error } = await context.supabase.rpc("has_role", {
+    _user_id: context.userId,
+    _role: "member",
+  });
+  if (error || data !== true) throw new Error("Forbidden: team members only");
+}
+
+/** Parse a set of screenshots that belong to the same report. Requires a signed-in team member. */
 export const parseScreenshots = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => Input.parse(input))
-  .handler(async ({ data }): Promise<ParseResult> => runScreenshotParse(data.images));
+  .handler(async ({ data, context }): Promise<ParseResult> => {
+    await assertTeamMember(context);
+    return runScreenshotParse(data.images);
+  });
 
-/** Parse one screenshot on its own — used by the bulk import queue. Requires a signed-in user. */
+/** Parse one screenshot on its own — used by the bulk import queue. Requires a signed-in team member. */
 export const parseScreenshot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => SingleInput.parse(input))
-  .handler(async ({ data }): Promise<ParseResult> => runScreenshotParse([data.image]));
+  .handler(async ({ data, context }): Promise<ParseResult> => {
+    await assertTeamMember(context);
+    return runScreenshotParse([data.image]);
+  });
